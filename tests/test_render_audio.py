@@ -80,6 +80,7 @@ def test_speech_enhancement_only_when_enabled():
     text = ";".join(enh)
     # fully wet arnndn + the dry signal delayed by the same 10 ms (arnndn's own mix would comb), then re-synced
     assert "arnndn=m=../_models/bd.rnnn:mix=1" in text and "adelay=delays=480S|480S" in text
+    assert "asetnsamples=n=480:p=1,arnndn" in text  # a partial last block can crash arnndn
     assert "weights='0.6 0.4'" in text and "atrim=start_sample=480" in text and text.endswith(plain[-1].split(";")[-1])
 
 

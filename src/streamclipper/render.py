@@ -36,12 +36,14 @@ def enhance_lines(head: str, mix: float, tag: str) -> tuple:
     delayed by the same 10 ms, and the 10 ms taken off again so the lane stays in sync with the video.
     (arnndn's own mix option blends its delayed output with the undelayed input: a comb filter that sounds
     phasey.) head: the chain so far, ending in ','; returns (statements, the new head ending in ',').
+    asetnsamples pads the last block to a full RNNoise frame: on a partial one arnndn crashes ffmpeg now and
+    then (access violation, seen on ffmpeg 9.0 for Windows).
     Runs in <out>/_render/<clip> (the model is copied to <out>/_render/_models).
     """
     d = ARNNDN_DELAY
     lines = [
         f"{head}highpass=f=70,asplit=2[{tag}d][{tag}w]",
-        f"[{tag}w]arnndn=m=../_models/{RNNOISE_MODEL.name}:mix=1[{tag}n]",
+        f"[{tag}w]asetnsamples=n={d}:p=1,arnndn=m=../_models/{RNNOISE_MODEL.name}:mix=1[{tag}n]",
         f"[{tag}d]adelay=delays={d}S|{d}S[{tag}dd]",
     ]
     new_head = (

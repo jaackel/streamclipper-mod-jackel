@@ -134,6 +134,13 @@ def _hwaccel(meta: dict, use_cuda) -> list:
     return ["-hwaccel", "cuda"] if use_cuda else []
 
 
+def _passthrough_args() -> list:
+    """Keep every frame at its own time: -fps_mode (ffmpeg >= 5.1); -vsync was removed in newer versions."""
+    from streamclipper.render import ffmpeg_major
+
+    return ["-fps_mode", "passthrough"] if ffmpeg_major() >= 6 else ["-vsync", "0"]
+
+
 def keyframes(path: Path, width: int = KEY_W, step: float = KEY_STEP, use_cuda=None, start: float = 0.0):
     """Yield (t, rgb) about every `step` s from the keyframes (codecs that ignore -skip_frame decode all frames
     and select picks from them). -hwaccel cuda (>= 720p sources, CUDA ok) falls back to the CPU on an error."""
@@ -143,7 +150,7 @@ def keyframes(path: Path, width: int = KEY_W, step: float = KEY_STEP, use_cuda=N
     for hw in [first, []] if first else [[]]:
         cmd = ["ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info", *hw, "-skip_frame", "nokey"]
         cmd += (["-ss", f"{start:.3f}"] if start > 0 else []) + ["-i", str(path), "-an", "-sn", "-vf", vf]
-        cmd += ["-vsync", "0", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        cmd += [*_passthrough_args(), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
         last = -1.0
         try:
             for t, fr in _pipe_frames(cmd, w, h):

@@ -624,7 +624,7 @@ const STAGES = {
   live: "Live",
   stopping: "Stopping",
 };
-const KINDS = { vod: "Recorded stream", podcast: "Podcast", live: "Live", render: "Re-render", draft: "CapCut draft" };
+const KINDS = { vod: "Recorded stream", podcast: "Podcast", live: "Live", screen: "Screen share", render: "Re-render", draft: "CapCut draft" };
 const SRC_ICONS = { twitch: "twitch", youtube: "youtube", kick: "kick", link: "link", file: "file-video" };
 const SRC_NAMES = { twitch: "Twitch", youtube: "YouTube", kick: "Kick", link: "Link", file: "Video file" };
 
@@ -730,7 +730,7 @@ function jobCard(j, refresh) {
   );
 }
 
-const TOP_KINDS = ["vod", "podcast", "live"];
+const TOP_KINDS = ["vod", "podcast", "live", "screen"];
 
 // ---- home ---------------------------------------------------------------------------------------------------
 
@@ -932,13 +932,16 @@ async function pageHome(root) {
       ["vod", "Recorded stream (VOD)"],
       ["podcast", "Podcast or interview"],
       ["live", "Live stream"],
+      ["screen", "Screen share with webcam (AI picks)"],
     ],
     st.mode,
     { id: "adv-mode" }
   );
   modeSel.addEventListener("change", () => {
     st.mode = modeSel.value;
-    presetField.hidden = st.mode === "podcast";
+    presetField.hidden = st.mode === "podcast" || st.mode === "screen";
+    screenHint.hidden = st.mode !== "screen";
+    if (st.mode === "screen" && st.max_clips === 3) maxIn.value = String((st.max_clips = 10));
     showDetect();
   });
   const scoreVal = h("strong", { text: String(st.min_score) });
@@ -977,6 +980,7 @@ async function pageHome(root) {
     h("div", { class: "row" }, toggle("remove_fillers", "Remove filler words (um, uh)", "adv-fillers"), brandTg),
     h("p", { class: "hint", id: "adv-brand-hint" }, OPTS.brand_kit ? "Brand kit: logo, handle, font and cards from Settings. An intro card delays the hook, so keep it short." : "Brand kit: set it up first in ", OPTS.brand_kit ? null : h("a", { href: "#/settings", text: "Settings" }), OPTS.brand_kit ? null : ".")
   );
+  const screenHint = h("p", { class: "hint", id: "adv-screen-hint", hidden: st.mode !== "screen", text: "The transcript is sent to Claude (your Claude Code account) to choose the moments and titles. Video files only. The other options here are not used, except the number of clips and the language." });
   const drawer = h(
     "div",
     { class: "adv", id: "adv", hidden: true },
@@ -995,6 +999,7 @@ async function pageHome(root) {
       field("Jump-cut pacing", paceSel),
       field("Translate captions", transSel, "English runs locally via Whisper; other languages use AI titles LLM")
     ),
+    screenHint,
     h("div", { class: "row" }, toggle("render", "Render ready-to-post MP4s", "adv-render"), toggle("drafts", "CapCut drafts", "adv-drafts")),
     h("p", { class: "hint" }, "Captions ", h("strong", { text: capName }), " · Hook ", h("strong", { text: hookName }), " · ", h("a", { href: "#/styles", text: "Change styles" })),
     effects

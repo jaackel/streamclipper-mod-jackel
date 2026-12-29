@@ -12,6 +12,8 @@
   <a href="https://github.com/alokbaraii/streamclipper"><img src="https://img.shields.io/github/stars/alokbaraii/streamclipper?style=social" alt="GitHub stars"></a>
 </p>
 
+> **Versão modificada por Jackel**, baseada no [StreamClipper](https://github.com/alokbaraii/streamclipper) de ALOK BARAI (AGPL-3.0). Mudanças: modo "Live de tela", painel em português e correções para ffmpeg 9 no Windows.
+
 ## Why StreamClipper
 
 - **Finds the best clips, not the most clips.** Each clip has a setup, a payoff and the reaction, with a hook in the first 2 seconds.
@@ -53,6 +55,16 @@ streamclipper clip-stream --url "https://www.twitch.tv/videos/<id>" --out work -
 No NVIDIA GPU? Install with `".[asr,vision]"` instead. It works on the CPU, just slower.
 
 Open `work\index.html` to see your clips ranked by score.
+
+## Screen-share streams ("Live de tela")
+
+For coding, design and chat streams with a webcam in a bottom corner. In the dashboard choose **Advanced > Mode > Screen share with webcam (AI picks)**, or run:
+
+```powershell
+streamclipper screen-clips --input my_stream.mp4 --out work --max-clips 10
+```
+
+The moments and titles are chosen by reading the transcript with the [Claude Code](https://claude.com/claude-code) CLI, so it must be installed and signed in, and **the transcript is sent to Claude**. Each clip has the title inside Instagram's safe area, the whole screen, the webcam below (left out when the camera is off) and word-by-word captions. These clips cannot be re-styled or edited in the dashboard editor yet.
 
 ## Live clipping
 

@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 
+from streamclipper import screen
 from streamclipper.captions.styles import (
     CAPTION_CASES,
     CAPTION_FONTS,
@@ -485,6 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     ch.add_argument("--check", default="", help="Print the detections of this profile JSON on the video instead")
 
     _add_publish_parser(sub)
+    screen.add_parser(sub)
 
     db = sub.add_parser("dashboard", help="Open the local web dashboard: start jobs, watch progress, manage clips")
     db.add_argument("--port", type=int, default=8765, help="Port (default 8765)")
@@ -519,6 +521,7 @@ COMMANDS = {
     "styles": cmd_styles,
     "import-draft": cmd_import_draft,
     "live": cmd_live,
+    "screen-clips": screen.cmd_screen_clips,
     "calibrate-hud": cmd_calibrate_hud,
     "publish": cmd_publish,
     "dashboard": cmd_dashboard,

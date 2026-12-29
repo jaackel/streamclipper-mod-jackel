@@ -3,6 +3,7 @@
 import math
 
 from streamclipper.audio import _q
+from streamclipper.captions.styles import is_latin
 from streamclipper.util import TRIGGER_PHRASES, find_triggers
 
 SENTENCE_END = (".", "?", "!", "।", "॥")
@@ -224,7 +225,7 @@ def trim_pauses(win: dict, islands: list, min_pause: float = 0.55, protect: tupl
 
 def _hook_case(text: str) -> str:
     """Upper-case Latin letters only; Devanagari stays as it is."""
-    return "".join(ch.upper() if ch.isascii() else ch for ch in text)
+    return "".join(ch.upper() if is_latin(ch) else ch for ch in text)
 
 
 FILLERS = {"um", "uh", "uhh", "umm", "erm", "hmm", "mm", "ah", "eh"}

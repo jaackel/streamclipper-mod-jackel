@@ -70,3 +70,13 @@ def test_audio_only_input_without_url_is_skipped(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(F, "has_video", lambda p: False)
     assert F.analysis_source(tmp_path / "a.m4a", "", tmp_path) is None
     assert "no video stream" in capsys.readouterr().out
+
+
+def test_passthrough_flag_follows_the_ffmpeg_version(monkeypatch):
+    from streamclipper import render
+    from streamclipper.hud.frames import _passthrough_args
+
+    monkeypatch.setattr(render, "_FFMPEG_MAJOR", [4])
+    assert _passthrough_args() == ["-vsync", "0"]
+    monkeypatch.setattr(render, "_FFMPEG_MAJOR", [9])
+    assert _passthrough_args() == ["-fps_mode", "passthrough"]

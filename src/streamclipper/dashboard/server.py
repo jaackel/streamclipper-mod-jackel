@@ -36,6 +36,7 @@ from streamclipper.dashboard.jobs import (
     JobStore,
     Runner,
     build_live_argv,
+    build_screen_argv,
     build_vod_argv,
     check_job_id,
     new_job_id,
@@ -51,6 +52,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 STATIC_TYPES = {
     "app.js": "application/javascript; charset=utf-8",
     "icons.js": "application/javascript; charset=utf-8",
+    "i18n.js": "application/javascript; charset=utf-8",
     "editor.js": "application/javascript; charset=utf-8",
     "theme.js": "application/javascript; charset=utf-8",
     "app.css": "text/css; charset=utf-8",
@@ -928,6 +930,8 @@ class Handler(BaseHTTPRequestHandler):
         jdir = srv.store.job_dir(job_id)
         if opts["mode"] == "live":
             argv = build_live_argv(source, opts, jdir)
+        elif opts["mode"] == "screen":
+            argv = build_screen_argv(source, opts, jdir)
         else:
             kit = brandkit.kit_path(srv.ws)
             if opts["brand_kit"] and not kit.is_file():

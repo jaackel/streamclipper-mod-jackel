@@ -29,7 +29,7 @@ from streamclipper.util import ToolError, own_group_flags
 CLI_PREFIX = [sys.executable, "-m", "streamclipper"]  # tests replace it with a fake CLI script
 JOB_ID_RE = re.compile(r"^[0-9A-Za-z-]{1,40}$")
 RATIOS = ("9:16", "1:1")
-MODES = ("vod", "podcast", "live")
+MODES = ("vod", "podcast", "live", "screen")
 RESUMABLE = ("failed", "cancelled", "interrupted", "stopped")
 FINISHED = ("done", "failed", "cancelled", "stopped", "interrupted")
 CANCEL_GRACE_S = 15.0  # Ctrl+Break first; the child tree is killed when it is still running after this
@@ -155,6 +155,15 @@ def build_vod_argv(source: str, opts: dict, job_dir: Path, brand_kit: Path = Non
         "hud": opts.get("hud") or "auto",
     }
     return _clip_argv(source, job_dir / "out", o)
+
+
+def build_screen_argv(source: str, opts: dict, job_dir: Path) -> list:
+    """screen-clips argv: screen-share streams, a local video only."""
+    if re.match(r"^https?://", source, re.I):
+        raise ToolError("Screen mode needs a video file.", "upload the recording or give its path on this PC")
+    argv = ["screen-clips", "--input", source, "--out", str(Path(job_dir) / "out")]
+    argv += ["--max-clips", str(int(opts["max_clips"])), "--language", opts.get("language") or "auto"]
+    return argv
 
 
 def build_live_argv(source: str, opts: dict, job_dir: Path) -> list:

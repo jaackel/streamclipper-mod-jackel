@@ -315,14 +315,19 @@ def mask_profanity(word: str) -> str:
     return m.group(1) + core[0] + "*" * (len(core) - 1) + m.group(3)
 
 
+def is_latin(ch: str) -> bool:
+    """ASCII and accented Latin letters (a to z, plus the ones used in Portuguese, Spanish, French ...)."""
+    return ch < "\u0250"
+
+
 def apply_case(text: str, case: str) -> str:
     """Caption case on Latin letters only; Devanagari and other scripts stay as they are."""
     if case == "upper":
-        return "".join(ch.upper() if ch.isascii() else ch for ch in text)
+        return "".join(ch.upper() if is_latin(ch) else ch for ch in text)
     if case == "title":
         out, start = [], True
         for ch in text:
-            if ch.isascii() and ch.isalpha():
+            if is_latin(ch) and ch.isalpha():
                 out.append(ch.upper() if start else ch.lower())
                 start = False
             else:
